@@ -1,0 +1,9 @@
+entry: paper.md
+supplement: supplement.md
+bib: references.bib
+theme: editorial
+home:
+  label: PaperPress Demo
+  href: /
+out_dir: dist
+citation_style: numeric

@@ -1,0 +1,44 @@
+{
+  "name": "paperpress",
+  "version": "0.1.0",
+  "description": "Static-site scientific paper engine with inline ES-module interactive figures, tokenized themes, KaTeX math, BibTeX citations, headless PDF/PNG fallbacks, and LaTeX export.",
+  "type": "module",
+  "bin": {
+    "paperpress": "./bin/paperpress.js"
+  },
+  "exports": {
+    ".": "./dist/src/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/tests/engine.test.js",
+    "demo:build": "node bin/paperpress.js build examples/demo-paper",
+    "demo:preview": "node bin/paperpress.js preview examples/demo-paper",
+    "demo:figures": "node bin/paperpress.js figures examples/demo-paper",
+    "demo:pdf": "node bin/paperpress.js pdf examples/demo-paper",
+    "demo:tex": "node bin/paperpress.js tex examples/demo-paper"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@fontsource/ibm-plex-sans": "^5.1.0",
+    "@fontsource/ibm-plex-serif": "^5.1.0",
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.11",
+    "playwright-core": "^1.49.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-stringify": "^10.0.1",
+    "remark-directive": "^3.0.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.1",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

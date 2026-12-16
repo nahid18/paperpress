@@ -1,0 +1,131 @@
+/*
+ * slate — alternate built-in paperpress theme.
+ * Warm archival off-white ground, steel-cobalt accent, slightly wider prose
+ * measure, and sans-serif display headings. Self-contained so swapping
+ * theme: slate in paperpress.config.yaml works with zero external imports.
+ */
+
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-serif-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-serif-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("fonts/ibm-plex-serif-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: italic;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("fonts/ibm-plex-serif-600-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-600.woff2") format("woff2");
+}
+
+:root {
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --display: var(--sans);
+
+  --figure-font: var(--sans);
+  --caption-font: var(--sans);
+  --byline-font: var(--sans);
+  --table-font: var(--sans);
+  --meta-font: var(--mono);
+
+  --accent: #2c5e8a;
+  --link-underline: rgba(44, 94, 138, 0.42);
+  --link-underline-hover: var(--accent);
+  --link-underline-offset: 3px;
+
+  --measure: 680px;
+  --figure-measure: 800px;
+  --frontmatter-measure: 740px;
+  --text-size: 18px;
+  --leading: 1.62;
+  --paragraph-gap: 12px;
+  --text-align: justify;
+  --hyphens: auto;
+
+  --section-numbers: inline-block;
+  --section-number-hang: 4.5rem;
+  --section-number-gap: 1.1rem;
+  --section-number-size: 13px;
+
+  --ink: #191c20;
+  --paper: #fafaf7;
+  --ink-muted: #545b64;
+  --ink-fill: #262b31;
+  --line: #dfdfd8;
+  --wash: rgba(25, 28, 32, 0.045);
+  --ink-press: #353c45;
+  --disabled: #a5acb4;
+}
+
+@media print {
+  :root {
+    --paper: #ffffff;
+  }
+}
