@@ -2,7 +2,7 @@
 
 **Live interactive demo paper:** https://nahid18.github.io/paperpress/
 
-A lightweight, clean-room static-site scientific paper engine directly inspired by **`press`** from [Holotype](https://holotype.org/) ([`holotypebio/pinion`](https://github.com/holotypebio/pinion/blob/main/manuscript/README.md)) and the [Srivatsan Lab](https://www.srivatsan-lab.com/papers/microbial-scmultiomics/) interactive web paper. Write your manuscript once in Markdown with BibTeX and KaTeX, pair it with zero-framework vanilla ES-module interactive figures, and publish:
+A lightweight, clean-room static-site scientific paper engine directly inspired by **`press`**, built by [Trevor Bedford (`@trvrb`)](https://github.com/trvrb) and [Holotype](https://holotype.org/) (documented in [`holotypebio/pinion`](https://github.com/holotypebio/pinion/blob/main/manuscript/README.md)). Write your manuscript once in Markdown with BibTeX and KaTeX, pair it with zero-framework vanilla ES-module interactive figures, and publish:
 
 - **Self-contained static web bundle (`dist/`)** ready for GitHub Pages (`.nojekyll`, self-hosted IBM Plex `.woff2` fonts, vendored KaTeX, zero backend).
 - **Automatic 2× DPI static PNG fallbacks (`paperpress figures`)** rendered via headless Chrome/Edge for print and offline graceful degradation.
@@ -178,9 +178,8 @@ Caption placed cleanly above the table.
 
 ## Credits & Inspiration
 
-`paperpress` is an independent, clean-room open-source implementation directly inspired by the architecture, typography, and authoring ergonomics of **`press`** (currently private at `github:holotypebio/press`):
+`paperpress` is an independent, clean-room open-source implementation directly inspired by **`press`** (currently private at `github:holotypebio/press`), created by **[Trevor Bedford (`@trvrb`)](https://github.com/trvrb)** and **[Holotype](https://holotype.org/)**:
 
-- **Holotype** ([holotype.org](https://holotype.org/) · [github.com/holotypebio](https://github.com/holotypebio)) — creators of the original `press` publishing system, tokenized direct-perception layout, responsive Contents rail, `:::figure` / `:::table` directive syntax, and web + headless-PNG + PDF + LaTeX single-source workflow, as showcased in [*Next-substitution prediction maps protein fitness landscapes*](https://holotype.org/posts/pinion/) ([`holotypebio/pinion`](https://github.com/holotypebio/pinion), specifically [`manuscript/README.md`](https://github.com/holotypebio/pinion/blob/main/manuscript/README.md); Trevor Bedford, Rayan Chikhi, Zehui Li, and Sanjay Srivatsan).
-- **Srivatsan Lab** ([srivatsan-lab.com](https://www.srivatsan-lab.com/) · [github.com/SrivatsanLab](https://github.com/SrivatsanLab)) — whose interactive web manuscript [*Complete single-cell multiomics spanning the microbial tree of life*](https://www.srivatsan-lab.com/papers/microbial-scmultiomics/) (Sgrizzi et al., 2026) directly inspired the IBM Plex typographic theme, zero-framework ES-module figure pattern, `plotkit`/`tipzoom` micro-libraries, Base64 `Uint8Array` Canvas heatmaps, and searchable structural-variant table.
+- **Trevor Bedford ([`@trvrb`](https://github.com/trvrb)) & Holotype ([holotype.org](https://holotype.org/) · [github.com/holotypebio](https://github.com/holotypebio))** — creators of the original `press` publishing engine, tokenized direct-perception layout, responsive Contents rail, `:::figure` / `:::table` directive syntax, and single-source web + headless-PNG + PDF + LaTeX workflow, as showcased and documented in [*Next-substitution prediction maps protein fitness landscapes*](https://holotype.org/posts/pinion/) ([`holotypebio/pinion`](https://github.com/holotypebio/pinion) · [`manuscript/README.md`](https://github.com/holotypebio/pinion/blob/main/manuscript/README.md)).
 - **Open-source foundations:** [IBM Plex](https://github.com/IBM/plex) fonts via `@fontsource` (SIL Open Font License 1.1), [KaTeX](https://katex.org/) (MIT), and the [unified](https://unifiedjs.com/) / `remark` / `rehype` ecosystem.
 
