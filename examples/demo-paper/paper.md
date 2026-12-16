@@ -108,3 +108,8 @@ Analysis notebooks or scripts write compact JSON payloads into `viz/<component>/
 ## Typography and build system
 
 Manuscripts are authored in CommonMark with GFM tables, `$...$` / `$$...$$` KaTeX math, BibTeX citations (`[@key]`), and `:::figure` / `:::table` directives. Styling separates structural rules (`press.css`) from theme tokens (`tokens.css`) set in self-hosted IBM Plex `.woff2` fonts.
+
+# Acknowledgments
+
+The design, tokenized layout, and single-source web/PDF/LaTeX architecture of `paperpress` are directly inspired by **`press`** from [Holotype](https://holotype.org/) ([`holotypebio/pinion`](https://github.com/holotypebio/pinion/blob/main/manuscript/README.md)) and the [Srivatsan Lab](https://github.com/SrivatsanLab) interactive manuscript [*Complete single-cell multiomics spanning the microbial tree of life*](https://www.srivatsan-lab.com/papers/microbial-scmultiomics/).
+
