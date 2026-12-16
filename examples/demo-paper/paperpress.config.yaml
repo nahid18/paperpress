@@ -3,7 +3,7 @@ supplement: supplement.md
 bib: references.bib
 theme: editorial
 home:
-  label: PaperPress Demo
-  href: /
+  label: paperpress
+  href: https://github.com/nahid18/paperpress
 out_dir: dist
 citation_style: numeric

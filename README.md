@@ -1,5 +1,7 @@
 # paperpress
 
+**Live interactive demo paper:** https://nahid18.github.io/paperpress/
+
 A lightweight, static-site scientific paper engine inspired by direct-perception web publishing (`press` / Holotype / Srivatsan Lab). Write your manuscript once in Markdown with BibTeX and KaTeX, pair it with zero-framework vanilla ES-module interactive figures, and publish:
 
 - **Self-contained static web bundle (`dist/`)** ready for GitHub Pages (`.nojekyll`, self-hosted IBM Plex `.woff2` fonts, vendored KaTeX, zero backend).

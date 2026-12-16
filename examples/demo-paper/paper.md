@@ -16,8 +16,8 @@ correspondence: erostova@example.org
 version:
   name: v1.0
 links:
-  - name: Built with paperpress
-    url: https://github.com/
+  - name: GitHub (paperpress)
+    url: https://github.com/nahid18/paperpress
   - name: Supporting Information
     url: supplement/
 citation: "Lin M, Patel J, Rostova E. 2026. Single-cell replication and genomic diversity across a synthetic microbial consortium. Demo Manuscript."
