@@ -10,6 +10,7 @@
     ".": "./dist/src/index.js"
   },
   "scripts": {
+    "prepare": "tsc",
     "build": "tsc",
     "test": "tsc && node --test dist/tests/engine.test.js",
     "demo:build": "node bin/paperpress.js build examples/demo-paper",

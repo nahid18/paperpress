@@ -9,27 +9,115 @@ A lightweight, static-site scientific paper engine inspired by direct-perception
 
 ---
 
-## Quick start
+## Install once, use across all your papers
+
+You **do not** need to fork `paperpress` for each manuscript. Install `paperpress` once as a CLI tool, and keep each paper in its own small, clean repository containing only that paper's Markdown, bibliography, and figures.
+
+### Global install with `pnpm`
 
 ```bash
-npm install
-npm run build
-npm test
-
-# Generate the demo paper's static JSON payloads and build everything
-node examples/demo-paper/prep_data.mjs
-node bin/paperpress.js build examples/demo-paper
-node bin/paperpress.js figures examples/demo-paper   # 2× DPI static PNG fallbacks
-node bin/paperpress.js pdf examples/demo-paper       # Publication PDF
-node bin/paperpress.js tex examples/demo-paper       # LaTeX source
-node bin/paperpress.js preview examples/demo-paper   # Live reload on http://127.0.0.1:8000
+pnpm add -g github:nahid18/paperpress
 ```
 
-Scaffold a brand-new paper anywhere:
+Or from a local clone:
 
 ```bash
-node bin/paperpress.js init my-paper
-node bin/paperpress.js preview my-paper
+git clone https://github.com/nahid18/paperpress.git
+cd paperpress
+pnpm install
+pnpm build
+pnpm link --global
+```
+
+---
+
+## Creating a new paper (separate repo)
+
+Each paper lives in its own directory/repo with no engine code copied in:
+
+```text
+my-paper/
+├── paperpress.config.yaml
+├── paper.md
+├── supplement.md          # optional
+├── references.bib
+├── overrides.css          # optional per-paper styling
+├── figures/               # static SVGs + auto-captured 2× PNG fallbacks
+└── viz/                   # interactive ES-module figures & JSON data
+```
+
+Scaffold and write with live reload:
+
+```bash
+paperpress init my-paper
+cd my-paper
+
+paperpress preview .       # Live-reloading server at http://127.0.0.1:8000
+paperpress figures .       # Capture 2× DPI static PNG fallbacks via headless Chrome/Edge
+paperpress build .         # Build self-contained static site into dist/
+paperpress pdf .           # Print publication PDF using static PNG fallbacks
+paperpress tex .           # Emit LaTeX (.tex) referencing static PNGs & BibTeX
+```
+
+> Open built bundles over HTTP (`paperpress preview .` or `python3 -m http.server -d dist 8099`), not `file://`, because browsers block ES module imports and `fetch()` over `file://`.
+
+---
+
+## Running the included demo paper
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+
+# Generate static JSON datasets and build the demo paper
+node examples/demo-paper/prep_data.mjs
+node bin/paperpress.js build examples/demo-paper
+node bin/paperpress.js figures examples/demo-paper
+node bin/paperpress.js pdf examples/demo-paper
+node bin/paperpress.js tex examples/demo-paper
+node bin/paperpress.js preview examples/demo-paper
+```
+
+---
+
+## Deploying any paper to GitHub Pages
+
+Because `paperpress build .` outputs a fully static `dist/` directory (including `.nojekyll`), you can publish any paper repo automatically with GitHub Actions:
+
+```yaml
+name: Deploy paper to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm add -g github:nahid18/paperpress
+      - run: paperpress build .
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
 ```
 
 ---
@@ -58,9 +146,9 @@ citation_style: numeric     # "numeric" (default, collapses [1–3]) or "author-
 :::
 ```
 
-- Components live in `viz/<component>/<component>.js` and export a single `render(mount, data, opts)` function returning `{ element, resize?(width), destroy?() }`.
+- Components live in `viz/<component>/<component>.js` and export `render(mount, data, opts)` returning `{ element, resize?(width), destroy?() }`.
 - Data lives in `viz/<component>/data/<dataset>.json`.
-- Built-in zero-dependency helpers `../lib/plotkit.js` (SVG/HTML helpers, scales, axes, grids, shapes, tooltips, Base64 `Uint8Array` decoder) and `../lib/tipzoom.js` (brush zoom, wheel/pinch zoom, overview scrollbar) are automatically bundled into `dist/figures/lib/`.
+- Zero-dependency helpers `../lib/plotkit.js` (SVG/HTML helpers, scales, axes, grids, shapes, tooltips, Base64 `Uint8Array` decoder) and `../lib/tipzoom.js` (brush zoom, wheel/pinch zoom, overview scrollbar) are automatically bundled into `dist/figures/lib/`.
 - For static figures, pass `src=figures/diagram.svg` instead of `component=...`.
 - Cross-reference anywhere (including across main text ↔ supplement) using `[@fig:purity]`, `[@tbl:benchmarks]`, or `[@sec:methods]`.
 
