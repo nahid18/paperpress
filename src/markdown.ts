@@ -247,6 +247,46 @@ function escapeHtml(str: string): string {
 }
 
 /**
+ * Restore remark-directive inline textDirective nodes (like ":methods" inside
+ * "{#sec:methods}" or "[:slug]") back into literal text and coalesce adjacent text nodes.
+ */
+function restoreTextDirectives(tree: Root): void {
+  visit(tree, (node: any) => {
+    if (!Array.isArray(node.children)) return;
+    let changed = false;
+    const next: any[] = [];
+    for (const child of node.children) {
+      if (child.type === "textDirective") {
+        let literal = `:${child.name}`;
+        if (Array.isArray(child.children) && child.children.length > 0) {
+          literal += `[${child.children.map((c: any) => extractPlainText(c)).join("")}]`;
+        }
+        if (child.attributes && Object.keys(child.attributes).length > 0) {
+          const pairs = Object.entries(child.attributes).map(([k, v]) => (v ? `${k}=${v}` : k));
+          literal += `{${pairs.join(" ")}}`;
+        }
+        next.push({ type: "text", value: literal });
+        changed = true;
+      } else {
+        next.push(child);
+      }
+    }
+    if (changed) {
+      const merged: any[] = [];
+      for (const item of next) {
+        const prev = merged[merged.length - 1];
+        if (item.type === "text" && prev && prev.type === "text") {
+          prev.value += item.value;
+        } else {
+          merged.push(item);
+        }
+      }
+      node.children = merged;
+    }
+  });
+}
+
+/**
  * Pass 1: Scan AST to register section numbers, figure/table numbers,
  * and cross-reference targets across both main text and supplement.
  */
@@ -262,6 +302,7 @@ export function scanDocumentLabels(
     .use(remarkMath)
     .use(remarkDirective)
     .parse(content) as Root;
+  restoreTextDirectives(tree);
 
   const isSupp = page === "supplement";
   const prefix = isSupp ? "S" : "";
@@ -495,42 +536,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
   };
 
   function remarkRestoreTextDirectivesPlugin() {
-    return (tree: Root) => {
-      visit(tree, (node: any) => {
-        if (!Array.isArray(node.children)) return;
-        let changed = false;
-        const next: any[] = [];
-        for (const child of node.children) {
-          if (child.type === "textDirective") {
-            let literal = `:${child.name}`;
-            if (Array.isArray(child.children) && child.children.length > 0) {
-              literal += `[${child.children.map((c: any) => extractPlainText(c)).join("")}]`;
-            }
-            if (child.attributes && Object.keys(child.attributes).length > 0) {
-              const pairs = Object.entries(child.attributes).map(([k, v]) => (v ? `${k}=${v}` : k));
-              literal += `{${pairs.join(" ")}}`;
-            }
-            next.push({ type: "text", value: literal });
-            changed = true;
-          } else {
-            next.push(child);
-          }
-        }
-        if (changed) {
-          // Coalesce adjacent text nodes so [@fig:slug] sits in one Text node
-          const merged: any[] = [];
-          for (const item of next) {
-            const prev = merged[merged.length - 1];
-            if (item.type === "text" && prev && prev.type === "text") {
-              prev.value += item.value;
-            } else {
-              merged.push(item);
-            }
-          }
-          node.children = merged;
-        }
-      });
-    };
+    return restoreTextDirectives;
   }
 
   const renderInlineCaptionHtml = async (nodes: any[]): Promise<string> => {

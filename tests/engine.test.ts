@@ -51,7 +51,7 @@ Summary [@a2020; @b2021; @c2022].
 
 # Introduction
 
-See [@fig:main1], [@tbl:t1], and supplement [@fig:s1]. Inline math $E = mc^2$.
+See [@fig:main1], [@tbl:t1], [@sec:methods], and supplement [@fig:s1]. Inline math $E = mc^2$.
 
 :::figure{#fig:main1 component=my-plot dataset=d1 alpha=0.5}
 **Interactive plot.** Caption here.
@@ -64,6 +64,12 @@ Benchmark table caption.
 | :--- | ---: |
 | Accuracy | 99.1 |
 :::
+
+# Methods
+
+## Data preparation {#sec:methods}
+
+Details here.
 `;
   const suppMd = `---
 title: Supporting Information
@@ -100,7 +106,12 @@ Supplementary interactive view referencing main [@fig:main1].
   // Cross-references within main and into supplement
   assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="#fig-main1">Figure 1<\/a>/);
   assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="#tbl-t1">Table 1<\/a>/);
+  assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="#sec-methods">Section 2\.1<\/a>/);
   assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="supplement\/#fig-s1">Fig\. S1<\/a>/);
+  // Explicit {#sec:methods} heading ID matches between TOC and rendered heading
+  const methodsToc = mainDoc.toc.find((t) => t.id === "methods");
+  assert.equal(methodsToc?.children[0]?.id, "sec-methods");
+  assert.match(mainDoc.bodyHtml, /<h2 id="sec-methods" data-secnum="2\.1">Data preparation<\/h2>/);
   // Cross-reference back from supplement to main
   assert.match(suppDoc.bodyHtml, /<a class="press-xref" href="\.\.\/#fig-main1">Figure 1<\/a>/);
   // KaTeX pre-rendered HTML
