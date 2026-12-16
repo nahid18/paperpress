@@ -96,7 +96,7 @@ Summary performance metrics across synthetic consortium replicates (median and i
 Packaging interactive scientific figures as self-contained ES modules reading static JSON decouples computational analysis from web presentation. Because every interactive mount pairs with an automated 2× DPI static PNG fallback (`paperpress figures`), the exact same Markdown manuscript builds simultaneously into an interactive GitHub Pages website, a print-ready PDF (`paperpress pdf`), and a journal-submission LaTeX source (`paperpress tex`).
 
 :::callout{title="Reproducibility note"}
-All interactive panels in this demo manuscript run 100% client-side using `plotkit.js` (~6.6 KB) and `tipzoom.js` (~4.4 KB) with zero external runtime dependencies.
+All interactive panels in this demo manuscript run 100% client-side using `charts.js` and `zoom.js` with zero external runtime dependencies.
 :::
 
 # Methods
@@ -107,7 +107,7 @@ Analysis notebooks or scripts write compact JSON payloads into `viz/<component>/
 
 ## Typography and build system
 
-Manuscripts are authored in CommonMark with GFM tables, `$...$` / `$$...$$` KaTeX math, BibTeX citations (`[@key]`), and `:::figure` / `:::table` directives. Styling separates structural rules (`press.css`) from theme tokens (`tokens.css`) set in self-hosted IBM Plex `.woff2` fonts.
+Manuscripts are authored in CommonMark with GFM tables, `$...$` / `$$...$$` KaTeX math, BibTeX citations (`[@key]`), and `:::figure` / `:::table` directives. Styling separates structural rules (`paperpress.css`) from theme tokens (`tokens.css`) set in self-hosted IBM Plex `.woff2` fonts.
 
 # Acknowledgments
 

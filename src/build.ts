@@ -156,7 +156,7 @@ export async function buildPaper(dir: string, options: BuildOptions = {}): Promi
   fs.mkdirSync(outDir, { recursive: true });
 
   // Copy structural CSS, theme tokens, optional overrides
-  fs.copyFileSync(path.join(pkgRoot, "styles", "press.css"), path.join(outDir, "press.css"));
+  fs.copyFileSync(path.join(pkgRoot, "styles", "paperpress.css"), path.join(outDir, "paperpress.css"));
   const themeDir = resolveThemeDir(pkgRoot, config);
   fs.copyFileSync(path.join(themeDir, "tokens.css"), path.join(outDir, "tokens.css"));
 
@@ -183,7 +183,7 @@ export async function buildPaper(dir: string, options: BuildOptions = {}): Promi
   // Vendor KaTeX assets
   copyKatexAssets(pkgRoot, path.join(outDir, "assets", "katex"));
 
-  // Copy figures: static assets, bundled plotkit/tipzoom libs, and paper's viz/ modules
+  // Copy figures: static assets, bundled charts/zoom libs, and paper's viz/ modules
   const distFiguresDir = path.join(outDir, "figures");
   fs.mkdirSync(distFiguresDir, { recursive: true });
   copyDirRecursive(path.join(pkgRoot, "lib"), path.join(distFiguresDir, "lib"));

@@ -1,8 +1,8 @@
 // Supplement Figure S1: Searchable, filterable, sortable SV table with
 // inline 95% confidence-interval carriage bars and one-click CSV download.
-import { html, tooltip, pointer, style } from "../lib/plotkit.js";
+import { createEl, createTooltip, localCoords, injectStyles } from "../lib/charts.js";
 
-style(
+injectStyles(
   "fig-sv-table",
   `
 .svt-search { font: inherit; font-size: 12px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); min-width: 180px; }
@@ -25,14 +25,14 @@ style(
 
 export function render(mount, data) {
   mount.innerHTML = "";
-  const root = html("div", { class: "pk-fig" }, mount);
-  const controls = html("div", { class: "pk-controls" }, root);
-  const search = html("input", { class: "svt-search", type: "search", placeholder: "Filter locus, class, site…" }, controls);
-  const tip = tooltip(root);
+  const root = createEl("div", { class: "pp-chart" }, mount);
+  const toolbar = createEl("div", { class: "pp-toolbar" }, root);
+  const search = createEl("input", { class: "svt-search", type: "search", placeholder: "Filter locus, class, site…" }, toolbar);
+  const tip = createTooltip(root);
 
   const filters = { defense: false, prophage: false, plasmid: false };
   for (const key of ["defense", "prophage", "plasmid"]) {
-    const chip = html("button", { class: "pk-chip", type: "button", "aria-pressed": "false" }, controls, key);
+    const chip = createEl("button", { class: "pp-pill", type: "button", "aria-pressed": "false" }, toolbar, key);
     chip.addEventListener("click", () => {
       filters[key] = !filters[key];
       chip.setAttribute("aria-pressed", String(filters[key]));
@@ -40,8 +40,8 @@ export function render(mount, data) {
     });
   }
 
-  const dlBtn = html("button", { class: "svt-btn", type: "button" }, controls, "Download CSV");
-  const scroll = html("div", { class: "svt-scroll" }, root);
+  const dlBtn = createEl("button", { class: "svt-btn", type: "button" }, toolbar, "Download CSV");
+  const scroll = createEl("div", { class: "svt-scroll" }, root);
 
   let sortKey = "carriage";
   let sortDir = -1;
@@ -93,12 +93,12 @@ export function render(mount, data) {
     });
 
     scroll.innerHTML = "";
-    const table = html("table", { class: "svt-table" }, scroll);
-    const thead = html("thead", {}, table);
-    const trH = html("tr", {}, thead);
+    const table = createEl("table", { class: "svt-table" }, scroll);
+    const thead = createEl("thead", {}, table);
+    const trH = createEl("tr", {}, thead);
     for (const c of cols) {
       const arrow = sortKey === c.key ? (sortDir > 0 ? " ▲" : " ▼") : "";
-      const th = html("th", {}, trH, `${c.label}${arrow}`);
+      const th = createEl("th", {}, trH, `${c.label}${arrow}`);
       th.addEventListener("click", () => {
         if (sortKey === c.key) sortDir *= -1;
         else {
@@ -109,21 +109,21 @@ export function render(mount, data) {
       });
     }
 
-    const tbody = html("tbody", {}, table);
+    const tbody = createEl("tbody", {}, table);
     for (const r of shownRows) {
-      const tr = html("tr", {}, tbody);
-      html("td", { class: "pk-mono svt-nowrap" }, tr, r.group);
-      html("td", { class: "pk-mono svt-nowrap" }, tr, r.locus);
-      html("td", {}, tr, r.class);
-      html("td", { class: "pk-mono" }, tr, r.site);
-      html("td", { class: "pk-mono" }, tr, r.length_kb.toFixed(1));
-      html("td", { class: "pk-mono" }, tr, String(r.genes));
+      const tr = createEl("tr", {}, tbody);
+      createEl("td", { class: "pp-mono svt-nowrap" }, tr, r.group);
+      createEl("td", { class: "pp-mono svt-nowrap" }, tr, r.locus);
+      createEl("td", {}, tr, r.class);
+      createEl("td", { class: "pp-mono" }, tr, r.site);
+      createEl("td", { class: "pp-mono" }, tr, r.length_kb.toFixed(1));
+      createEl("td", { class: "pp-mono" }, tr, String(r.genes));
 
-      const tdBar = html("td", {}, tr);
-      const wrap = html("span", { class: "svt-bar-wrap" }, tdBar);
-      const bar = html("span", { class: "svt-bar" }, wrap);
-      html("span", { class: "svt-bar-fill", style: `width:${(r.carriage * 100).toFixed(1)}%` }, bar);
-      html(
+      const tdBar = createEl("td", {}, tr);
+      const wrap = createEl("span", { class: "svt-bar-wrap" }, tdBar);
+      const bar = createEl("span", { class: "svt-bar" }, wrap);
+      createEl("span", { class: "svt-bar-fill", style: `width:${(r.carriage * 100).toFixed(1)}%` }, bar);
+      createEl(
         "span",
         {
           class: "svt-bar-ci",
@@ -131,18 +131,18 @@ export function render(mount, data) {
         },
         bar
       );
-      html("span", { class: "pk-mono" }, wrap, `${Math.round(r.carriage * 100)}%`);
+      createEl("span", { class: "pp-mono" }, wrap, `${Math.round(r.carriage * 100)}%`);
 
-      const tdFlags = html("td", {}, tr);
-      if (r.defense) html("span", { class: "svt-tag" }, tdFlags, "DEF");
-      if (r.prophage) html("span", { class: "svt-tag" }, tdFlags, "PHG");
-      if (r.plasmid) html("span", { class: "svt-tag" }, tdFlags, "PLS");
+      const tdFlags = createEl("td", {}, tr);
+      if (r.defense) createEl("span", { class: "svt-tag" }, tdFlags, "DEF");
+      if (r.prophage) createEl("span", { class: "svt-tag" }, tdFlags, "PHG");
+      if (r.plasmid) createEl("span", { class: "svt-tag" }, tdFlags, "PLS");
 
       tr.addEventListener("pointerenter", (e) => {
-        const [px, py] = pointer(e, root);
+        const [px, py] = localCoords(e, root);
         tip.show(
           `<b>${r.locus}</b> (${r.group}, n=${r.cells} cells)<br>${r.notes}<br>` +
-            `<span class="pk-muted">95% CI: ${Math.round(r.lo * 100)}–${Math.round(r.hi * 100)}%</span>`,
+            `<span class="pp-muted">95% CI: ${Math.round(r.lo * 100)}–${Math.round(r.hi * 100)}%</span>`,
           px,
           py
         );

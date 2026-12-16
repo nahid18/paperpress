@@ -102,26 +102,26 @@ Supplementary interactive view referencing main [@fig:main1].
   });
 
   // Consecutive citation range collapsing 1–3
-  assert.match(mainDoc.bodyHtml, /<a class="press-cite" href="#ref-a2020">1<\/a>–<a class="press-cite" href="#ref-c2022">3<\/a>/);
+  assert.match(mainDoc.bodyHtml, /<a class="pp-cite" href="#ref-a2020">1<\/a>–<a class="pp-cite" href="#ref-c2022">3<\/a>/);
   // Cross-references within main and into supplement
-  assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="#fig-main1">Figure 1<\/a>/);
-  assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="#tbl-t1">Table 1<\/a>/);
-  assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="#sec-methods">Section 2\.1<\/a>/);
-  assert.match(mainDoc.bodyHtml, /<a class="press-xref" href="supplement\/#fig-s1">Fig\. S1<\/a>/);
+  assert.match(mainDoc.bodyHtml, /<a class="pp-xref" href="#fig-main1">Figure 1<\/a>/);
+  assert.match(mainDoc.bodyHtml, /<a class="pp-xref" href="#tbl-t1">Table 1<\/a>/);
+  assert.match(mainDoc.bodyHtml, /<a class="pp-xref" href="#sec-methods">Section 2\.1<\/a>/);
+  assert.match(mainDoc.bodyHtml, /<a class="pp-xref" href="supplement\/#fig-s1">Fig\. S1<\/a>/);
   // Explicit {#sec:methods} heading ID matches between TOC and rendered heading
   const methodsToc = mainDoc.toc.find((t) => t.id === "methods");
   assert.equal(methodsToc?.children[0]?.id, "sec-methods");
   assert.match(mainDoc.bodyHtml, /<h2 id="sec-methods" data-secnum="2\.1">Data preparation<\/h2>/);
   // Cross-reference back from supplement to main
-  assert.match(suppDoc.bodyHtml, /<a class="press-xref" href="\.\.\/#fig-main1">Figure 1<\/a>/);
+  assert.match(suppDoc.bodyHtml, /<a class="pp-xref" href="\.\.\/#fig-main1">Figure 1<\/a>/);
   // KaTeX pre-rendered HTML
   assert.match(mainDoc.bodyHtml, /class="katex"/);
   // Interactive mount + static fallback + passed option
-  assert.match(mainDoc.bodyHtml, /id="press-mount-1"/);
-  assert.match(mainDoc.bodyHtml, /class="press-static-fallback"/);
+  assert.match(mainDoc.bodyHtml, /id="pp-mount-1"/);
+  assert.match(mainDoc.bodyHtml, /class="pp-static-fallback"/);
   assert.match(mainDoc.bodyHtml, /"alpha":0\.5/);
   // Hanging section numbering (Abstract unnumbered, Introduction = 1)
-  assert.match(mainDoc.bodyHtml, /<h1 id="abstract" class="press-unnumbered">Abstract<\/h1>/);
+  assert.match(mainDoc.bodyHtml, /<h1 id="abstract" class="pp-unnumbered">Abstract<\/h1>/);
   assert.match(mainDoc.bodyHtml, /<h1 id="introduction" data-secnum="1">Introduction<\/h1>/);
 });
 
@@ -133,16 +133,17 @@ test("buildPaper produces a complete self-contained static bundle and clean LaTe
 
     assert.ok(fs.existsSync(path.join(res.outDir, "index.html")));
     assert.ok(fs.existsSync(path.join(res.outDir, ".nojekyll")));
-    assert.ok(fs.existsSync(path.join(res.outDir, "press.css")));
+    assert.ok(fs.existsSync(path.join(res.outDir, "paperpress.css")));
     assert.ok(fs.existsSync(path.join(res.outDir, "tokens.css")));
     assert.ok(fs.existsSync(path.join(res.outDir, "assets", "katex", "katex.min.css")));
     assert.ok(fs.existsSync(path.join(res.outDir, "fonts", "ibm-plex-serif-400.woff2")));
-    assert.ok(fs.existsSync(path.join(res.outDir, "figures", "lib", "plotkit.js")));
+    assert.ok(fs.existsSync(path.join(res.outDir, "figures", "lib", "charts.js")));
+    assert.ok(fs.existsSync(path.join(res.outDir, "figures", "lib", "zoom.js")));
     assert.ok(fs.existsSync(path.join(res.outDir, "figures", "starter-scatter", "starter-scatter.js")));
 
     const html = fs.readFileSync(path.join(res.outDir, "index.html"), "utf8");
     assert.match(html, /An Interactive Scientific Manuscript/);
-    assert.match(html, /press-contents/);
+    assert.match(html, /pp-toc/);
 
     const tex = renderLatex(res.mainDoc, res.config.bib);
     assert.match(tex, /\\documentclass/);

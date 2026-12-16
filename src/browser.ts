@@ -150,7 +150,7 @@ export async function exportPdf(dir: string, outFile?: string): Promise<string> 
     await page.emulateMedia({ media: "print" });
     // Ensure static fallback images finish loading after print media unhides them
     await page.evaluate(async () => {
-      const imgs = Array.from(document.querySelectorAll("img.press-static-fallback, img.press-figure-img"));
+      const imgs = Array.from(document.querySelectorAll("img.pp-static-fallback, img.pp-figure-img"));
       await Promise.all(
         imgs.map((img) => {
           const el = img as HTMLImageElement;

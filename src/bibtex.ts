@@ -230,9 +230,9 @@ export function formatReferenceHtml(entry: BibEntry): string {
 
   if (entry.doi) {
     const href = `https://doi.org/${encodeURIComponent(entry.doi).replace(/%2F/g, "/")}`;
-    pieces.push(`<a class="press-ref-doi" href="${href}" target="_blank" rel="noopener">doi:${esc(entry.doi)}</a>`);
+    pieces.push(`<a class="pp-ref-doi" href="${href}" target="_blank" rel="noopener">doi:${esc(entry.doi)}</a>`);
   } else if (entry.url) {
-    pieces.push(`<a class="press-ref-doi" href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.url)}</a>`);
+    pieces.push(`<a class="pp-ref-doi" href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.url)}</a>`);
   }
 
   return pieces.join(" ");

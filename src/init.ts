@@ -75,7 +75,7 @@ $$
 
 # Methods
 
-Data are prepared as static JSON under \`viz/starter-scatter/data/sample.json\` and rendered client-side via \`plotkit.js\`.
+Data are prepared as static JSON under \`viz/starter-scatter/data/sample.json\` and rendered client-side via \`charts.js\`.
 `,
     "utf8"
   );
@@ -107,9 +107,9 @@ Data are prepared as static JSON under \`viz/starter-scatter/data/sample.json\` 
 
   fs.writeFileSync(
     path.join(abs, "viz", "starter-scatter", "starter-scatter.js"),
-    `import { svg, html, linear, ticks, axis, grid, marker, tooltip, pointer, style } from "../lib/plotkit.js";
+    `import { createSvg, createEl, scaleLinear, niceTicks, drawAxis, drawGridY, drawSymbol, createTooltip, localCoords, injectStyles } from "../lib/charts.js";
 
-style("starter-scatter", \`
+injectStyles("starter-scatter", \`
 .ss-dot { cursor: pointer; transition: opacity 120ms; stroke: var(--paper); stroke-width: 1; }
 .ss-dot.dim { opacity: 0.14; }
 .ss-dot.hot { stroke: var(--ink); stroke-width: 2; }
@@ -117,17 +117,17 @@ style("starter-scatter", \`
 
 export function render(mount, data) {
   mount.innerHTML = "";
-  const root = html("div", { class: "pk-fig" }, mount);
-  const controls = html("div", { class: "pk-controls" }, root);
-  const stage = html("div", { class: "pk-stage" }, root);
-  const tip = tooltip(root);
+  const root = createEl("div", { class: "pp-chart" }, mount);
+  const toolbar = createEl("div", { class: "pp-toolbar" }, root);
+  const stage = createEl("div", { class: "pp-chart-stage" }, root);
+  const tip = createTooltip(root);
 
   const active = new Set(data.groups.map((g) => g.id));
   const colorOf = Object.fromEntries(data.groups.map((g) => [g.id, g.color]));
 
   for (const g of data.groups) {
-    const btn = html("button", { class: "pk-chip", type: "button", "aria-pressed": "true" }, controls);
-    html("i", { style: \`background:\${g.color}\` }, btn);
+    const btn = createEl("button", { class: "pp-pill", type: "button", "aria-pressed": "true" }, toolbar);
+    createEl("span", { class: "pp-swatch", style: \`background:\${g.color}\` }, btn);
     btn.append(g.label);
     btn.addEventListener("click", () => {
       if (active.has(g.id)) active.delete(g.id);
@@ -147,29 +147,29 @@ export function render(mount, data) {
     const iw = W - m.l - m.r;
     const ih = H - m.t - m.b;
 
-    const el = svg("svg", { width: W, height: H, viewBox: \`0 0 \${W} \${H}\` }, stage);
-    const g = svg("g", { transform: \`translate(\${m.l},\${m.t})\` }, el);
-    const sx = linear(0, 5.5, 0, iw);
-    const sy = linear(0, 7.5, ih, 0);
+    const el = createSvg("svg", { width: W, height: H, viewBox: \`0 0 \${W} \${H}\` }, stage);
+    const g = createSvg("g", { transform: \`translate(\${m.l},\${m.t})\` }, el);
+    const sx = scaleLinear([0, 5.5], [0, iw]);
+    const sy = scaleLinear([0, 7.5], [ih, 0]);
 
-    grid(g, sy, ticks(0, 7.5, 5), 0, iw);
-    const axB = svg("g", { transform: \`translate(0,\${ih})\` }, g);
-    axis(axB, sx, "bottom", ticks(0, 5.5, 5), String, "Predictor x");
-    axis(g, sy, "left", ticks(0, 7.5, 5), String, "Response y");
+    drawGridY(g, sy, niceTicks(0, 7.5, 5), [0, iw]);
+    const axB = createSvg("g", { transform: \`translate(0,\${ih})\` }, g);
+    drawAxis(axB, sx, { orient: "bottom", ticks: niceTicks(0, 5.5, 5), label: "Predictor x" });
+    drawAxis(g, sy, { orient: "left", ticks: niceTicks(0, 7.5, 5), label: "Response y" });
 
     for (const p of data.points) {
       const shown = active.has(p.group);
-      const dot = marker(
+      const dot = drawSymbol(
+        g,
         p.group === "A" ? "circle" : "square",
         sx(p.x),
         sy(p.y),
         5,
-        { fill: colorOf[p.group], class: shown ? "ss-dot" : "ss-dot dim" },
-        g
+        { fill: colorOf[p.group], class: shown ? "ss-dot" : "ss-dot dim" }
       );
       dot.addEventListener("pointerenter", (e) => {
         dot.classList.add("hot");
-        const [px, py] = pointer(e, root);
+        const [px, py] = localCoords(e, root);
         tip.show(\`<b>\${p.id}</b> (\${p.group})<br>x = \${p.x}, y = \${p.y}\`, px, py);
       });
       dot.addEventListener("pointerleave", () => {

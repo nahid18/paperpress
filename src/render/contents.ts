@@ -1,48 +1,47 @@
 /**
- * Inline scripts for the responsive Contents rail:
- * - Wide (>= 1120px): docked left rail (open by default >= 1400px), re-centres the paper smoothly.
- * - Medium (900px < width < 1120px): slide-over drawer from a 28px tick-mark edge strip.
- * - Narrow (<= 900px): compact top bar with animated rolling section indicator & dropdown list.
- * - No-JS fallback: tick strip and anchor links still work cleanly.
+ * Inline scripts for the responsive Table of Contents rail:
+ * - Wide (>= 1120px): docked left rail (open by default >= 1400px).
+ * - Medium (900px < width < 1120px): slide-over drawer from a 28px edge strip.
+ * - Narrow (<= 900px): compact sticky top bar with current-section indicator.
  */
 
-export const CONTENTS_BREAKPOINTS = {
+export const TOC_BREAKPOINTS = {
   dock: "screen and (width >= 1120px)",
   wide: "screen and (width >= 1400px)",
   drawer: "screen and (900px < width < 1120px)",
   bar: "screen and (width <= 900px)",
-  keyPrefix: "paperpress-contents:",
+  keyPrefix: "paperpress-toc:",
 } as const;
 
 export function getContentsHeadScript(): string {
   const opts = JSON.stringify({
-    dock: CONTENTS_BREAKPOINTS.dock,
-    wide: CONTENTS_BREAKPOINTS.wide,
-    keyPrefix: CONTENTS_BREAKPOINTS.keyPrefix,
+    dock: TOC_BREAKPOINTS.dock,
+    wide: TOC_BREAKPOINTS.wide,
+    keyPrefix: TOC_BREAKPOINTS.keyPrefix,
   });
-  return `(function contentsHead(o) {
+  return `(function tocHead(o) {
   var root = document.documentElement;
-  root.setAttribute("data-press-contents-js", "");
+  root.setAttribute("data-pp-toc-js", "");
   if (!matchMedia(o.dock).matches) return;
   var stored = null;
   try {
     stored = localStorage.getItem(o.keyPrefix + location.pathname.replace(/\\/index\\.html$/, "/"));
   } catch (e) {}
   if (stored ? stored === "open" : matchMedia(o.wide).matches) {
-    root.setAttribute("data-press-contents-open", "");
+    root.setAttribute("data-pp-toc-open", "");
   }
 })(${opts});`;
 }
 
 export function getContentsClientScript(): string {
-  const opts = JSON.stringify(CONTENTS_BREAKPOINTS);
-  return `(function contentsClient(o) {
+  const opts = JSON.stringify(TOC_BREAKPOINTS);
+  return `(function tocClient(o) {
   var root = document.documentElement;
-  var nav = document.getElementById("press-contents");
-  var list = document.getElementById("press-contents-list");
-  var toggle = nav && nav.querySelector(".press-contents-toggle");
-  var barBtn = nav && nav.querySelector(".press-contents-bar");
-  var ticksBox = nav && nav.querySelector(".press-contents-ticks");
+  var nav = document.getElementById("pp-toc");
+  var list = document.getElementById("pp-toc-list");
+  var toggle = nav && nav.querySelector(".pp-toc-toggle");
+  var barBtn = nav && nav.querySelector(".pp-toc-bar");
+  var ticksBox = nav && nav.querySelector(".pp-toc-ticks");
   if (!nav || !list || !toggle) return;
 
   var mqDock = matchMedia(o.dock);
@@ -52,7 +51,7 @@ export function getContentsClientScript(): string {
 
   var items = [];
   var byLink = new Map();
-  list.querySelectorAll("a.press-contents-link").forEach(function (a) {
+  list.querySelectorAll("a.pp-toc-link").forEach(function (a) {
     var href = a.getAttribute("href") || "";
     if (!href.startsWith("#")) return;
     var id = href.slice(1);
@@ -65,15 +64,11 @@ export function getContentsClientScript(): string {
     byLink.set(a, it);
   });
 
-  function isOpen() {
-    return root.hasAttribute("data-press-contents-open");
-  }
-  function transient() {
-    return !mqDock.matches;
-  }
+  function isOpen() { return root.hasAttribute("data-pp-toc-open"); }
+  function transient() { return !mqDock.matches; }
   function setOpen(open, persist) {
-    if (open) root.setAttribute("data-press-contents-open", "");
-    else root.removeAttribute("data-press-contents-open");
+    if (open) root.setAttribute("data-pp-toc-open", "");
+    else root.removeAttribute("data-pp-toc-open");
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("title", open ? "Hide contents" : "Show contents");
     if (barBtn) barBtn.setAttribute("aria-expanded", String(open));
@@ -88,14 +83,8 @@ export function getContentsClientScript(): string {
     return stored ? stored === "open" : mqWide.matches;
   }
 
-  toggle.addEventListener("click", function () {
-    setOpen(!isOpen(), true);
-  });
-  if (barBtn) {
-    barBtn.addEventListener("click", function () {
-      setOpen(!isOpen(), false);
-    });
-  }
+  toggle.addEventListener("click", function () { setOpen(!isOpen(), true); });
+  if (barBtn) barBtn.addEventListener("click", function () { setOpen(!isOpen(), false); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && isOpen() && transient()) setOpen(false, false);
   });
@@ -108,9 +97,9 @@ export function getContentsClientScript(): string {
   var settleTimer = 0;
   var raf = 0;
 
-  var barNum = nav.querySelector(".press-contents-bar-num");
-  var barTitle = nav.querySelector(".press-contents-bar-title");
-  var reading = nav.querySelector(".press-contents-reading");
+  var barNum = nav.querySelector(".pp-toc-bar-num");
+  var barTitle = nav.querySelector(".pp-toc-bar-title");
+  var reading = nav.querySelector(".pp-toc-reading");
 
   function pick() {
     if (!items.length) return null;
@@ -122,8 +111,7 @@ export function getContentsClientScript(): string {
         if (window.scrollY < 120) best = it;
         continue;
       }
-      var top = it.el.getBoundingClientRect().top;
-      if (top <= threshold) best = it;
+      if (it.el.getBoundingClientRect().top <= threshold) best = it;
       else break;
     }
     return best;
@@ -135,7 +123,7 @@ export function getContentsClientScript(): string {
     items.forEach(function (x) {
       var active = x === it;
       x.a.classList.toggle("is-current", active);
-      if (x.a) x.a.setAttribute("aria-current", active ? "location" : "false");
+      x.a.setAttribute("aria-current", active ? "location" : "false");
       if (x.tick) x.tick.classList.toggle("is-current", active);
       if (x.li) x.li.classList.remove("is-branch");
     });
@@ -147,8 +135,8 @@ export function getContentsClientScript(): string {
       }
     }
     if (it && barNum && barTitle && barBtn) {
-      var numEl = it.a.querySelector(".press-contents-num");
-      var textEl = it.a.querySelector(".press-contents-text");
+      var numEl = it.a.querySelector(".pp-toc-num");
+      var textEl = it.a.querySelector(".pp-toc-text");
       barNum.textContent = numEl ? numEl.textContent : "";
       barTitle.textContent = textEl ? textEl.textContent : "";
       barBtn.setAttribute("aria-label", "Contents: " + (it.a.dataset.label || ""));
@@ -164,11 +152,11 @@ export function getContentsClientScript(): string {
 
   function syncBar() {
     if (!mqBar.matches) {
-      root.removeAttribute("data-press-contents-scrolled");
+      root.removeAttribute("data-pp-toc-scrolled");
       return;
     }
-    if (window.scrollY > 180) root.setAttribute("data-press-contents-scrolled", "");
-    else root.removeAttribute("data-press-contents-scrolled");
+    if (window.scrollY > 180) root.setAttribute("data-pp-toc-scrolled", "");
+    else root.removeAttribute("data-pp-toc-scrolled");
   }
 
   function schedule() {
@@ -195,15 +183,13 @@ export function getContentsClientScript(): string {
   }
 
   nav.addEventListener("click", function (e) {
-    var a = e.target.closest("a.press-contents-link");
+    var a = e.target.closest("a.pp-toc-link");
     var it = a ? byLink.get(a) : null;
     if (!it) return;
     pinned = it;
     apply(it);
     settleSoon();
-    if (transient() && !it.li.querySelector(":scope > ol")) {
-      setOpen(false, false);
-    }
+    if (transient() && !it.li.querySelector(":scope > ol")) setOpen(false, false);
   });
 
   window.addEventListener("scroll", function () {
@@ -218,16 +204,14 @@ export function getContentsClientScript(): string {
     schedule();
   }, { passive: true });
 
-  var paper = document.querySelector(".press-paper");
+  var paper = document.querySelector(".pp-paper");
   if (paper && "ResizeObserver" in window) {
     new ResizeObserver(schedule).observe(paper);
   }
 
   var ready = function () {
     schedule();
-    requestAnimationFrame(function () {
-      root.setAttribute("data-press-contents-ready", "");
-    });
+    requestAnimationFrame(function () { root.setAttribute("data-pp-toc-ready", ""); });
   };
   if (document.readyState === "complete") ready();
   else window.addEventListener("load", ready);

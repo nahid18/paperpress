@@ -11,7 +11,7 @@ export interface RenderHtmlOptions {
   hasSupplement: boolean;
   supplementToc?: TocItem[];
   home?: HomeLink;
-  assetPrefix: string; // "" for main, "../" for supplement
+  assetPrefix: string;
   hasOverrides: boolean;
   liveReload?: boolean;
 }
@@ -28,7 +28,7 @@ function renderTocItems(items: TocItem[]): string {
   return items
     .map((it) => {
       const sub = it.children.length > 0 ? `<ol>${renderTocItems(it.children)}</ol>` : "";
-      return `<li class="press-contents-item" data-depth="${it.depth}"><a class="press-contents-link" href="#${esc(it.id)}" data-label="${esc(it.label)}"><span class="press-contents-num">${esc(it.num)}</span><span class="press-contents-text">${esc(it.text)}</span></a>${sub}</li>`;
+      return `<li class="pp-toc-item" data-depth="${it.depth}"><a class="pp-toc-link" href="#${esc(it.id)}" data-label="${esc(it.label)}"><span class="pp-toc-num">${esc(it.num)}</span><span class="pp-toc-text">${esc(it.text)}</span></a>${sub}</li>`;
     })
     .join("");
 }
@@ -38,29 +38,29 @@ function renderContentsRail(opts: RenderHtmlOptions, extraTocItems: TocItem[]): 
   const isSupp = doc.page === "supplement";
   const allTopToc = [...doc.toc, ...extraTocItems];
 
-  const homeClass = home ? " press-contents-with-home" : "";
-  const homeLink = home ? `<a class="press-contents-home" href="${esc(home.href)}">${esc(home.label)}</a>` : "";
+  const homeClass = home ? " pp-toc-with-home" : "";
+  const homeLink = home ? `<a class="pp-toc-home" href="${esc(home.href)}">${esc(home.label)}</a>` : "";
   const chevron = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   const pageSwitcher = hasSupplement
-    ? `<li class="press-contents-pages"><a class="press-contents-page" href="${isSupp ? "../" : "#top"}"${!isSupp ? ' aria-current="page"' : ""}>Main text</a><a class="press-contents-page" href="${isSupp ? "#top" : "supplement/"}"${isSupp ? ' aria-current="page"' : ""}>Supplement</a></li>`
+    ? `<li class="pp-toc-pages"><a class="pp-toc-page" href="${isSupp ? "../" : "#top"}"${!isSupp ? ' aria-current="page"' : ""}>Main text</a><a class="pp-toc-page" href="${isSupp ? "#top" : "supplement/"}"${isSupp ? ' aria-current="page"' : ""}>Supplement</a></li>`
     : "";
 
-  const topEntry = `<li class="press-contents-item" data-depth="1"><a class="press-contents-link" href="#top" data-label="Top"><span class="press-contents-num"></span><span class="press-contents-text">Top</span></a></li>`;
+  const topEntry = `<li class="pp-toc-item" data-depth="1"><a class="pp-toc-link" href="#top" data-label="Top"><span class="pp-toc-num"></span><span class="pp-toc-text">Top</span></a></li>`;
 
   const ticks = [
-    `<a class="press-contents-tick" href="#top" title="Top"><span class="press-contents-sr">Top</span></a>`,
+    `<a class="pp-toc-tick" href="#top" title="Top"><span class="pp-toc-sr">Top</span></a>`,
     ...allTopToc.map(
       (it) =>
-        `<a class="press-contents-tick" href="#${esc(it.id)}" title="${esc(it.label)}"><span class="press-contents-sr">${esc(it.label)}</span></a>`
+        `<a class="pp-toc-tick" href="#${esc(it.id)}" title="${esc(it.label)}"><span class="pp-toc-sr">${esc(it.label)}</span></a>`
     ),
   ].join("");
 
-  return `<nav id="press-contents" class="press-contents${homeClass}" aria-label="Contents">
-<div class="press-contents-bar-row">${homeLink}<button type="button" class="press-contents-bar" aria-controls="press-contents-list" aria-expanded="false" aria-label="Contents"><span class="press-contents-window" aria-hidden="true"><span class="press-contents-reading"><span class="press-contents-bar-num"></span><span class="press-contents-bar-divider"></span><span class="press-contents-bar-title"></span></span><span class="press-contents-open-label">Contents</span></span>${chevron}</button></div>
-<div class="press-contents-head">${homeLink}<span class="press-contents-label">Contents</span><button type="button" class="press-contents-toggle" aria-controls="press-contents-list" aria-expanded="false" aria-label="Contents" title="Show contents">${chevron}</button></div>
-<div class="press-contents-ticks" aria-hidden="true">${ticks}</div>
-<div class="press-contents-panel"><ol id="press-contents-list" class="press-contents-list">${pageSwitcher}${topEntry}${renderTocItems(allTopToc)}</ol></div>
+  return `<nav id="pp-toc" class="pp-toc${homeClass}" aria-label="Contents">
+<div class="pp-toc-bar-row">${homeLink}<button type="button" class="pp-toc-bar" aria-controls="pp-toc-list" aria-expanded="false" aria-label="Contents"><span class="pp-toc-window" aria-hidden="true"><span class="pp-toc-reading"><span class="pp-toc-bar-num"></span><span class="pp-toc-bar-divider"></span><span class="pp-toc-bar-title"></span></span><span class="pp-toc-open-label">Contents</span></span>${chevron}</button></div>
+<div class="pp-toc-head">${homeLink}<span class="pp-toc-label">Contents</span><button type="button" class="pp-toc-toggle" aria-controls="pp-toc-list" aria-expanded="false" aria-label="Contents" title="Show contents">${chevron}</button></div>
+<div class="pp-toc-ticks" aria-hidden="true">${ticks}</div>
+<div class="pp-toc-panel"><ol id="pp-toc-list" class="pp-toc-list">${pageSwitcher}${topEntry}${renderTocItems(allTopToc)}</ol></div>
 </nav>`;
 }
 
@@ -71,18 +71,18 @@ function renderFrontmatter(opts: RenderHtmlOptions): string {
 
   if (isSupp) {
     const title = fm.title && fm.title !== "Untitled Paper" ? fm.title : "Supporting Information";
-    return `<header class="press-frontmatter press-frontmatter-supp">
-<h1 class="press-title">${esc(title)}</h1>
-<p class="press-supp-parent">Supplement to <a href="../">${esc(mainFrontmatter.title)}</a></p>
+    return `<header class="pp-frontmatter pp-frontmatter-supp">
+<h1 class="pp-title">${esc(title)}</h1>
+<p class="pp-supp-parent">Supplement to <a href="../">${esc(mainFrontmatter.title)}</a></p>
 </header>`;
   }
 
   const authorsHtml =
     fm.authors.length > 0
-      ? `<div class="press-authors">${fm.authors
+      ? `<div class="pp-authors">${fm.authors
           .map((a) => {
             const namePart = a.url
-              ? `<a class="press-author-link" href="${esc(a.url)}">${esc(a.name)}</a>`
+              ? `<a class="pp-author-link" href="${esc(a.url)}">${esc(a.name)}</a>`
               : esc(a.name);
             const affList = Array.isArray(a.affiliation)
               ? a.affiliation.map(String)
@@ -93,18 +93,18 @@ function renderFrontmatter(opts: RenderHtmlOptions): string {
             if (a.corresponding) supParts.push("*");
             const sup =
               supParts.length > 0
-                ? `<sup class="${a.corresponding ? "press-corresponding" : "press-aff-ref"}">${esc(supParts.join(","))}</sup>`
+                ? `<sup class="${a.corresponding ? "pp-corresponding" : "pp-aff-ref"}">${esc(supParts.join(","))}</sup>`
                 : "";
-            return `<span class="press-author">${namePart}${sup}</span>`;
+            return `<span class="pp-author">${namePart}${sup}</span>`;
           })
-          .join('<span class="press-author-sep">, </span>')}</div>`
+          .join('<span class="pp-author-sep">, </span>')}</div>`
       : "";
 
-  const groupHtml = fm.group ? `<div class="press-group">${esc(fm.group)}</div>` : "";
+  const groupHtml = fm.group ? `<div class="pp-group">${esc(fm.group)}</div>` : "";
 
   const affiliationsHtml =
     fm.affiliations.length > 0
-      ? `<ol class="press-affiliations">${fm.affiliations
+      ? `<ol class="pp-affiliations">${fm.affiliations
           .map((aff) => `<li><sup>${esc(aff.id)}</sup> ${esc(aff.text)}</li>`)
           .join("")}</ol>`
       : "";
@@ -112,33 +112,33 @@ function renderFrontmatter(opts: RenderHtmlOptions): string {
   const metaBits: string[] = [];
   if (fm.date) {
     const upd = fm.updated ? ` · Updated ${esc(fm.updated)}` : "";
-    metaBits.push(`<div class="press-date">${esc(fm.date)}${upd}</div>`);
+    metaBits.push(`<div class="pp-date">${esc(fm.date)}${upd}</div>`);
   }
   if (fm.correspondence) {
     metaBits.push(
-      `<div class="press-correspondence">Correspondence: <a href="mailto:${esc(fm.correspondence)}">${esc(fm.correspondence)}</a></div>`
+      `<div class="pp-correspondence">Correspondence: <a href="mailto:${esc(fm.correspondence)}">${esc(fm.correspondence)}</a></div>`
     );
   }
   if (fm.links.length > 0 || fm.version) {
-    const linkParts = fm.links.map((l) => `<a class="press-link" href="${esc(l.url)}">${esc(l.name)}</a>`);
+    const linkParts = fm.links.map((l) => `<a class="pp-link" href="${esc(l.url)}">${esc(l.name)}</a>`);
     if (fm.version) {
       linkParts.push(
         fm.version.url
-          ? `<a class="press-link" href="${esc(fm.version.url)}">${esc(fm.version.name)}</a>`
-          : `<span class="press-version">${esc(fm.version.name)}</span>`
+          ? `<a class="pp-link" href="${esc(fm.version.url)}">${esc(fm.version.name)}</a>`
+          : `<span class="pp-version">${esc(fm.version.name)}</span>`
       );
     }
-    metaBits.push(`<div class="press-links">${linkParts.join('<span class="press-link-sep"> · </span>')}</div>`);
+    metaBits.push(`<div class="pp-links">${linkParts.join('<span class="pp-link-sep"> · </span>')}</div>`);
   }
   if (fm.citation) {
     metaBits.push(
-      `<div class="press-citation"><span class="press-citation-label">Cite as:</span> ${esc(fm.citation)}</div>`
+      `<div class="pp-citation"><span class="pp-citation-label">Cite as:</span> ${esc(fm.citation)}</div>`
     );
   }
 
-  return `<header class="press-frontmatter">
-<h1 class="press-title">${esc(fm.title)}</h1>
-${fm.subtitle ? `<p class="press-subtitle">${esc(fm.subtitle)}</p>` : ""}
+  return `<header class="pp-frontmatter">
+<h1 class="pp-title">${esc(fm.title)}</h1>
+${fm.subtitle ? `<p class="pp-subtitle">${esc(fm.subtitle)}</p>` : ""}
 ${groupHtml}
 ${authorsHtml}
 ${affiliationsHtml}
@@ -151,12 +151,12 @@ function renderSupplementSummary(supplementToc: TocItem[]): string {
   const rows = supplementToc
     .map(
       (it, idx) =>
-        `<li><a href="supplement/#${esc(it.id)}"><span class="press-supplement-num">${esc(it.num || `S${idx + 1}`)}</span>${esc(it.text)}</a></li>`
+        `<li><a href="supplement/#${esc(it.id)}"><span class="pp-supplement-num">${esc(it.num || `S${idx + 1}`)}</span>${esc(it.text)}</a></li>`
     )
     .join("\n");
-  return `<section class="press-supplement-summary" aria-label="Supporting Information">
-<h2 id="supporting-information" class="press-unnumbered">Supporting Information</h2>
-<ul class="press-supplement-list">
+  return `<section class="pp-supplement-summary" aria-label="Supporting Information">
+<h2 id="supporting-information" class="pp-unnumbered">Supporting Information</h2>
+<ul class="pp-supplement-list">
 ${rows}
 </ul>
 </section>`;
@@ -169,13 +169,13 @@ function renderReferences(keys: string[], bib: Map<string, BibEntry>): string {
       const entry = bib.get(key);
       const text = entry
         ? formatReferenceHtml(entry)
-        : `<span class="press-ref-missing">Missing BibTeX entry: <code>${esc(key)}</code></span>`;
-      return `<li id="ref-${esc(key)}" class="press-reference">${text}</li>`;
+        : `<span class="pp-ref-missing">Missing BibTeX entry: <code>${esc(key)}</code></span>`;
+      return `<li id="ref-${esc(key)}" class="pp-reference">${text}</li>`;
     })
     .join("\n");
-  return `<section class="press-references" aria-label="References">
-<h2 id="references" class="press-unnumbered">References</h2>
-<ol class="press-reference-list">
+  return `<section class="pp-references" aria-label="References">
+<h2 id="references" class="pp-unnumbered">References</h2>
+<ol class="pp-reference-list">
 ${items}
 </ol>
 </section>`;
@@ -208,8 +208,8 @@ export function renderHtmlPage(opts: RenderHtmlOptions): string {
       citationMeta.push(`<meta name="twitter:card" content="summary_large_image">`);
     }
   }
-  citationMeta.push(`<meta name="press-kind" content="${esc(fm.kind ?? "paper")}">`);
-  citationMeta.push(`<meta name="press-visibility" content="${esc(fm.visibility ?? "public")}">`);
+  citationMeta.push(`<meta name="paperpress-kind" content="${esc(fm.kind ?? "paper")}">`);
+  citationMeta.push(`<meta name="paperpress-visibility" content="${esc(fm.visibility ?? "public")}">`);
 
   const extraToc: TocItem[] = [];
   const suppSectionHtml = !isSupp && hasSupplement && supplementToc?.length ? renderSupplementSummary(supplementToc) : "";
@@ -241,12 +241,8 @@ export function renderHtmlPage(opts: RenderHtmlOptions): string {
     ? `<script>
 (function () {
   var es = new EventSource("/__paperpress_events");
-  es.onmessage = function (e) {
-    if (e.data === "reload") location.reload();
-  };
-  es.onerror = function () {
-    setTimeout(function () { location.reload(); }, 1000);
-  };
+  es.onmessage = function (e) { if (e.data === "reload") location.reload(); };
+  es.onerror = function () { setTimeout(function () { location.reload(); }, 1000); };
 })();
 </script>`
     : "";
@@ -262,12 +258,12 @@ export function renderHtmlPage(opts: RenderHtmlOptions): string {
 ${citationMeta.join("\n")}
 <link rel="stylesheet" href="${assetPrefix}assets/katex/katex.min.css">
 <link rel="stylesheet" href="${assetPrefix}tokens.css">
-<link rel="stylesheet" href="${assetPrefix}press.css">
+<link rel="stylesheet" href="${assetPrefix}paperpress.css">
 ${hasOverrides ? `<link rel="stylesheet" href="${assetPrefix}overrides.css">` : ""}
 </head>
 <body id="top">
 ${renderContentsRail(opts, extraToc)}
-<article class="press-paper">
+<article class="pp-paper">
 ${renderFrontmatter(opts)}
 ${doc.bodyHtml}
 ${suppSectionHtml}

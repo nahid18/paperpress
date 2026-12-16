@@ -1,6 +1,7 @@
 {
   "name": "paperpress",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Static-site scientific paper engine with inline ES-module interactive figures, tokenized themes, KaTeX math, BibTeX citations, headless PDF/PNG fallbacks, and LaTeX export.",
   "type": "module",
   "bin": {

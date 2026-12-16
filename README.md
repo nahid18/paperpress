@@ -150,7 +150,7 @@ citation_style: numeric     # "numeric" (default, collapses [1–3]) or "author-
 
 - Components live in `viz/<component>/<component>.js` and export `render(mount, data, opts)` returning `{ element, resize?(width), destroy?() }`.
 - Data lives in `viz/<component>/data/<dataset>.json`.
-- Zero-dependency helpers `../lib/plotkit.js` (SVG/HTML helpers, scales, axes, grids, shapes, tooltips, Base64 `Uint8Array` decoder) and `../lib/tipzoom.js` (brush zoom, wheel/pinch zoom, overview scrollbar) are automatically bundled into `dist/figures/lib/`.
+- Zero-dependency helpers `../lib/charts.js` (SVG/HTML helpers, scales, axes, grids, shapes, tooltips, Base64 byte decoder) and `../lib/zoom.js` (`Viewport1D` brush zoom, wheel/pinch zoom, overview scroll track) are automatically bundled into `dist/figures/lib/`.
 - For static figures, pass `src=figures/diagram.svg` instead of `component=...`.
 - Cross-reference anywhere (including across main text ↔ supplement) using `[@fig:purity]`, `[@tbl:benchmarks]`, or `[@sec:methods]`.
 
@@ -170,7 +170,7 @@ Caption placed cleanly above the table.
 
 ## Theming (3-layer CSS)
 
-- `styles/press.css` — pure structural rules referencing **only** CSS custom properties (`var(--ink)`, `var(--paper)`, `var(--measure)`, `var(--figure-measure)`, `var(--accent)`, etc.).
+- `styles/paperpress.css` — pure structural rules referencing **only** CSS custom properties (`var(--ink)`, `var(--paper)`, `var(--measure)`, `var(--figure-measure)`, `var(--accent)`, etc.).
 - `themes/<name>/tokens.css` — self-contained theme tokens + self-hosted IBM Plex `.woff2` font declarations (`editorial` and `slate` built in).
 - `overrides.css` — optional per-paper tweaks placed in your paper directory.
 
@@ -178,8 +178,14 @@ Caption placed cleanly above the table.
 
 ## Credits & Inspiration
 
-`paperpress` is an independent, clean-room open-source implementation directly inspired by **`press`** (currently private at `github:holotypebio/press`), created by **[Trevor Bedford (`@trvrb`)](https://github.com/trvrb)** and **[Holotype](https://holotype.org/)**:
+`paperpress` is an independent, clean-room open-source project (**not affiliated with or endorsed by Holotype**). Its workflow and design aesthetic were directly inspired by **`press`** (currently private at `github:holotypebio/press`), created by **[Trevor Bedford (`@trvrb`)](https://github.com/trvrb)** and **[Holotype](https://holotype.org/)**:
 
 - **Trevor Bedford ([`@trvrb`](https://github.com/trvrb)) & Holotype ([holotype.org](https://holotype.org/) · [github.com/holotypebio](https://github.com/holotypebio))** — creators of the original `press` publishing engine, tokenized direct-perception layout, responsive Contents rail, `:::figure` / `:::table` directive syntax, and single-source web + headless-PNG + PDF + LaTeX workflow, as showcased and documented in [*Next-substitution prediction maps protein fitness landscapes*](https://holotype.org/posts/pinion/) ([`holotypebio/pinion`](https://github.com/holotypebio/pinion) · [`manuscript/README.md`](https://github.com/holotypebio/pinion/blob/main/manuscript/README.md)).
 - **Open-source foundations:** [IBM Plex](https://github.com/IBM/plex) fonts via `@fontsource` (SIL Open Font License 1.1), [KaTeX](https://katex.org/) (MIT), and the [unified](https://unifiedjs.com/) / `remark` / `rehype` ecosystem.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
 

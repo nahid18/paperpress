@@ -1,9 +1,9 @@
-// Figure 4: 600 single-cell genomes across 6 phyla on Canvas + SVG with tipzoom.js
-// drag-to-zoom, ctrl/cmd+wheel zoom, draggable overview scrollbar, and phylum filtering.
-import { svg, html, linear, tooltip, pointer, style } from "../lib/plotkit.js";
-import { full, isZoomed, clampView, zoomAt, zoomButtons, wheelZoom, drawBar, barDrag, BAR_H } from "../lib/tipzoom.js";
+// Figure 4: 600 single-cell genomes across 6 phyla on Canvas with zoom.js
+// drag-to-zoom, ctrl/cmd+wheel zoom, overview scrollbar, and phylum filtering.
+import { createEl, scaleLinear, createTooltip, localCoords, injectStyles } from "../lib/charts.js";
+import { Viewport1D, createZoomToolbar, bindWheelZoom, paintScrollTrack, startTrackDrag, TRACK_HEIGHT } from "../lib/zoom.js";
 
-style(
+injectStyles(
   "fig-tracks",
   `
 .ft-stage { position: relative; touch-action: pan-y; user-select: none; cursor: crosshair; }
@@ -13,29 +13,25 @@ style(
 
 export function render(mount, data) {
   mount.innerHTML = "";
-  const root = html("div", { class: "pk-fig" }, mount);
-  const controls = html("div", { class: "pk-controls" }, root);
-  const stage = html("div", { class: "ft-stage" }, root);
-  const tip = tooltip(root);
+  const root = createEl("div", { class: "pp-chart" }, mount);
+  const toolbar = createEl("div", { class: "pp-toolbar" }, root);
+  const stage = createEl("div", { class: "ft-stage" }, root);
+  const tip = createTooltip(root);
 
   const { phyla, genomes } = data;
   const n = genomes.length;
-  let view = full(n);
+  const viewport = new Viewport1D(n, 12);
   let selectedPhylum = null;
   let dragBrush = null;
   let hoverIdx = null;
   let width = mount.clientWidth || 720;
 
-  const zBtns = zoomButtons(controls, {
-    zoomIn: () => { view = zoomAt(view, n, 0.5); draw(); },
-    zoomOut: () => { view = zoomAt(view, n, 2.0); draw(); },
-    reset: () => { view = full(n); draw(); },
-  });
+  const zToolbar = createZoomToolbar(toolbar, viewport, () => draw());
 
   const chips = [];
   phyla.forEach((p, idx) => {
-    const chip = html("button", { class: "pk-chip", type: "button", "aria-pressed": "true" }, controls);
-    html("i", { style: `background:${p.color}` }, chip);
+    const chip = createEl("button", { class: "pp-pill", type: "button", "aria-pressed": "true" }, toolbar);
+    createEl("span", { class: "pp-swatch", style: `background:${p.color}` }, chip);
     chip.append(p.name);
     chip.addEventListener("click", () => {
       selectedPhylum = selectedPhylum === idx ? null : idx;
@@ -48,16 +44,16 @@ export function render(mount, data) {
   const m = { t: 14, r: 16, b: 22, l: 86 };
   const tracks = [
     { key: "phylum", label: "Phylum", h: 16, gap: 10 },
-    { key: "comp", label: "Completeness", h: 72, gap: 14, min: 35, max: 100, col: 2, unit: "%" },
-    { key: "n50", label: "N50 (kb)", h: 72, gap: 14, min: 0, max: 320, col: 3, unit: " kb" },
-    { key: "genes", label: "Genes", h: 68, gap: 10, min: 0, max: 5200, col: 4, unit: "" },
+    { key: "comp", label: "Completeness", h: 72, gap: 14, min: 35, max: 100, col: 2 },
+    { key: "n50", label: "N50 (kb)", h: 72, gap: 14, min: 0, max: 320, col: 3 },
+    { key: "genes", label: "Genes", h: 68, gap: 10, min: 0, max: 5200, col: 4 },
   ];
 
   let curCanvas = null;
   let layout = null;
 
   function draw() {
-    zBtns.sync(isZoomed(view, n));
+    zToolbar.sync();
     const W = Math.max(340, width);
     const iw = W - m.l - m.r;
     let y = m.t;
@@ -67,12 +63,12 @@ export function render(mount, data) {
       return box;
     });
     const barY = y + 2;
-    const H = barY + BAR_H + 10;
+    const H = barY + TRACK_HEIGHT + 10;
     layout = { W, H, iw, boxes, barY };
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (!curCanvas) {
-      curCanvas = html("canvas", {}, stage);
+      curCanvas = createEl("canvas", {}, stage);
       attachEvents(curCanvas);
     }
     curCanvas.width = Math.round(W * dpr);
@@ -92,22 +88,19 @@ export function render(mount, data) {
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, W, H);
 
-    const [v0, v1] = view;
-    const sx = (i) => m.l + ((i - v0) / (v1 - v0)) * iw;
-    const barW = Math.max(1.2, iw / (v1 - v0));
-    const iStart = Math.max(0, Math.floor(v0));
-    const iEnd = Math.min(n - 1, Math.ceil(v1));
+    const sx = (i) => m.l + ((i - viewport.lo) / viewport.span) * iw;
+    const barW = Math.max(1.2, iw / viewport.span);
+    const iStart = Math.max(0, Math.floor(viewport.lo));
+    const iEnd = Math.min(n - 1, Math.ceil(viewport.hi));
 
     ctx.font = "11px IBM Plex Sans, sans-serif";
 
     for (const box of boxes) {
-      // Track label
       ctx.fillStyle = ink;
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
       ctx.fillText(box.label, m.l - 10, box.y + box.h / 2);
 
-      // Subtle frame
       ctx.strokeStyle = line;
       ctx.lineWidth = 1;
       ctx.strokeRect(m.l + 0.5, box.y + 0.5, iw - 1, box.h - 1);
@@ -121,8 +114,7 @@ export function render(mount, data) {
         }
         ctx.globalAlpha = 1;
       } else {
-        const sy = linear(box.min, box.max, box.y + box.h - 3, box.y + 3);
-        // Midline reference
+        const sy = scaleLinear([box.min, box.max], [box.y + box.h - 3, box.y + 3]);
         const mid = (box.min + box.max) / 2;
         ctx.beginPath();
         ctx.setLineDash([2, 2]);
@@ -135,19 +127,16 @@ export function render(mount, data) {
           const g = genomes[i];
           const pi = g[1];
           const val = Math.min(box.max, g[box.col]);
-          const px = sx(i);
-          const py = sy(val);
           ctx.globalAlpha = selectedPhylum === null || selectedPhylum === pi ? 0.85 : 0.1;
           ctx.fillStyle = phyla[pi].color;
           ctx.beginPath();
-          ctx.arc(px, py, barW > 4 ? 2.6 : 1.7, 0, Math.PI * 2);
+          ctx.arc(sx(i), sy(val), barW > 4 ? 2.6 : 1.7, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
       }
     }
 
-    // Hover crosshair
     if (hoverIdx !== null && hoverIdx >= iStart && hoverIdx <= iEnd) {
       const hx = sx(hoverIdx);
       ctx.strokeStyle = ink;
@@ -158,44 +147,39 @@ export function render(mount, data) {
       ctx.stroke();
     }
 
-    // Drag selection rectangle
     if (dragBrush) {
       const xA = Math.min(dragBrush.x0, dragBrush.x1);
       const xB = Math.max(dragBrush.x0, dragBrush.x1);
       ctx.fillStyle = "rgba(63, 127, 95, 0.18)";
       ctx.strokeStyle = "#3f7f5f";
       ctx.lineWidth = 1;
-      ctx.fillRect(xA, boxes[0].y, xB - xA, boxes[boxes.length - 1].y + boxes[boxes.length - 1].h - boxes[0].y);
-      ctx.strokeRect(xA, boxes[0].y, xB - xA, boxes[boxes.length - 1].y + boxes[boxes.length - 1].h - boxes[0].y);
+      const totalH = boxes[boxes.length - 1].y + boxes[boxes.length - 1].h - boxes[0].y;
+      ctx.fillRect(xA, boxes[0].y, xB - xA, totalH);
+      ctx.strokeRect(xA, boxes[0].y, xB - xA, totalH);
     }
 
-    drawBar(ctx, m.l, barY, iw, view, n, line, muted);
+    paintScrollTrack(ctx, m.l, barY, iw, viewport, line, muted);
   }
 
   function attachEvents(canvas) {
-    wheelZoom(
+    bindWheelZoom(
       canvas,
       (px, py) => {
         if (!layout || px < m.l || px > m.l + layout.iw || py < m.t || py > layout.barY) return null;
-        return { x0: m.l, w: layout.iw, view, n };
+        return { x: m.l, width: layout.iw };
       },
-      (_panel, next) => {
-        view = next;
-        draw();
-      }
+      viewport,
+      () => draw()
     );
 
-    let activeBarDrag = null;
+    let activeTrackDrag = null;
 
     canvas.addEventListener("pointerdown", (e) => {
       if (!layout) return;
-      const [px, py] = pointer(e, canvas);
-      const bd = barDrag(px, py, m.l, layout.barY, layout.iw, view, n, (next) => {
-        view = next;
-        draw();
-      });
-      if (bd) {
-        activeBarDrag = bd;
+      const [px, py] = localCoords(e, canvas);
+      const td = startTrackDrag(px, py, m.l, layout.barY, layout.iw, viewport, () => draw());
+      if (td) {
+        activeTrackDrag = td;
         canvas.setPointerCapture(e.pointerId);
         return;
       }
@@ -207,9 +191,9 @@ export function render(mount, data) {
 
     canvas.addEventListener("pointermove", (e) => {
       if (!layout) return;
-      const [px, py] = pointer(e, canvas);
-      if (activeBarDrag) {
-        activeBarDrag(px);
+      const [px, py] = localCoords(e, canvas);
+      if (activeTrackDrag) {
+        activeTrackDrag(px);
         return;
       }
       if (dragBrush) {
@@ -218,11 +202,11 @@ export function render(mount, data) {
         return;
       }
       if (px >= m.l && px <= m.l + layout.iw && py >= m.t && py < layout.barY) {
-        const idx = Math.max(0, Math.min(n - 1, Math.round(view[0] + ((px - m.l) / layout.iw) * (view[1] - view[0]))));
+        const idx = Math.max(0, Math.min(n - 1, Math.round(viewport.lo + ((px - m.l) / layout.iw) * viewport.span)));
         hoverIdx = idx;
         const g = genomes[idx];
         const ph = phyla[g[1]];
-        const [rx, ry] = pointer(e, root);
+        const [rx, ry] = localCoords(e, root);
         tip.show(
           `<b>${g[0]}</b> · <span style="color:${ph.color}">${ph.name}</span><br>` +
             `Completeness: <b>${g[2]}%</b> · N50: <b>${g[3]} kb</b><br>` +
@@ -239,18 +223,17 @@ export function render(mount, data) {
     });
 
     canvas.addEventListener("pointerup", () => {
-      if (activeBarDrag) {
-        activeBarDrag = null;
+      if (activeTrackDrag) {
+        activeTrackDrag = null;
         return;
       }
       if (dragBrush && layout) {
-        const dx = Math.abs(dragBrush.x1 - dragBrush.x0);
-        if (dx > 8) {
+        if (Math.abs(dragBrush.x1 - dragBrush.x0) > 8) {
           const xA = Math.min(dragBrush.x0, dragBrush.x1);
           const xB = Math.max(dragBrush.x0, dragBrush.x1);
-          const a = view[0] + ((xA - m.l) / layout.iw) * (view[1] - view[0]);
-          const b = view[0] + ((xB - m.l) / layout.iw) * (view[1] - view[0]);
-          view = clampView(a, b, n);
+          const a = viewport.lo + ((xA - m.l) / layout.iw) * viewport.span;
+          const b = viewport.lo + ((xB - m.l) / layout.iw) * viewport.span;
+          viewport.setRange(a, b);
         }
         dragBrush = null;
         draw();
@@ -258,7 +241,7 @@ export function render(mount, data) {
     });
 
     canvas.addEventListener("dblclick", () => {
-      view = full(n);
+      viewport.reset();
       draw();
     });
     canvas.addEventListener("pointerleave", () => {

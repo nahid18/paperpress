@@ -61,7 +61,7 @@ export interface FigureSpec {
   rawLabel: string; // e.g. "fig:scatter"
   number: string; // "1" or "S1"
   displayLabel: string; // "Figure 1" or "Fig. S1"
-  mountId?: string; // e.g. "press-mount-1"
+  mountId?: string; // e.g. "pp-mount-1"
   component?: string;
   dataset?: string;
   src?: string;
@@ -419,7 +419,7 @@ export function scanDocumentLabels(
       let mountId: string | undefined;
       if (component) {
         mountCount++;
-        mountId = `press-mount-${mountCount}`;
+        mountId = `pp-mount-${mountCount}`;
       }
 
       const reserved = new Set(["id", "class", "component", "dataset", "src", "static", "wide", "alt"]);
@@ -557,7 +557,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
         if (node.depth >= 4) {
           node.data = {
             ...(node.data ?? {}),
-            hProperties: { className: ["press-subhead"] },
+            hProperties: { className: ["pp-subhead"] },
           };
           return;
         }
@@ -603,7 +603,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
         const id = uniqueId(explicitLabel ? explicitLabel.replace(/:/g, "-") : slugify(text));
         const hProps: Record<string, string | string[]> = { id };
         if (num) hProps["data-secnum"] = num;
-        else hProps.className = ["press-unnumbered"];
+        else hProps.className = ["pp-unnumbered"];
 
         node.data = { ...(node.data ?? {}), hProperties: hProps };
       });
@@ -642,7 +642,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
             const links = rawKeys.map((k) => {
               const target = opts.registry.targets.get(k)!;
               const href = resolveCrossRefHref(target);
-              return `<a class="press-xref" href="${escapeHtml(href)}">${escapeHtml(target.label)}</a>`;
+              return `<a class="pp-xref" href="${escapeHtml(href)}">${escapeHtml(target.label)}</a>`;
             });
             out.push({ type: "html", value: links.join(", ") } as any);
           } else if (opts.citationStyle === "author-year") {
@@ -651,7 +651,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
               const entry = opts.bib.get(k);
               const label = entry ? formatShortAuthorYear(entry) : k;
               const href = opts.page === "supplement" ? `../#ref-${k}` : `#ref-${k}`;
-              return `<a class="press-cite" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
+              return `<a class="pp-cite" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
             });
             out.push({ type: "html", value: `(${items.join("; ")})` } as any);
           } else {
@@ -668,12 +668,12 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
               if (end - idx >= 2) {
                 const hrefB = opts.page === "supplement" ? `../#ref-${pairs[end].key}` : `#ref-${pairs[end].key}`;
                 parts.push(
-                  `<a class="press-cite" href="${escapeHtml(hrefA)}">${pairs[idx].num}</a>–<a class="press-cite" href="${escapeHtml(hrefB)}">${pairs[end].num}</a>`
+                  `<a class="pp-cite" href="${escapeHtml(hrefA)}">${pairs[idx].num}</a>–<a class="pp-cite" href="${escapeHtml(hrefB)}">${pairs[end].num}</a>`
                 );
               } else {
                 for (let j = idx; j <= end; j++) {
                   const hrefJ = opts.page === "supplement" ? `../#ref-${pairs[j].key}` : `#ref-${pairs[j].key}`;
-                  parts.push(`<a class="press-cite" href="${escapeHtml(hrefJ)}">${pairs[j].num}</a>`);
+                  parts.push(`<a class="pp-cite" href="${escapeHtml(hrefJ)}">${pairs[j].num}</a>`);
                 }
               }
               idx = end + 1;
@@ -707,8 +707,8 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
     if (node.type === "containerDirective" && node.name === "figure") {
       const spec = figures[figIdx++];
       const attrs: Record<string, string> = node.attributes ?? {};
-      const classes = ["press-figure"];
-      if (attrs.wide === "true" || attrs.class?.includes("wide")) classes.push("press-figure-wide");
+      const classes = ["pp-figure"];
+      if (attrs.wide === "true" || attrs.class?.includes("wide")) classes.push("pp-figure-wide");
       if (attrs.class) {
         for (const c of attrs.class.split(/\s+/)) {
           if (c && c !== "wide" && !classes.includes(c)) classes.push(c);
@@ -716,8 +716,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
       }
 
       const captionRaw = await renderInlineCaptionHtml(node.children ?? []);
-      // Inject Figure label at start of first <p> in caption
-      const labelSpan = `<span class="press-figure-label">${escapeHtml(spec.displayLabel)}.</span> `;
+      const labelSpan = `<span class="pp-figure-label">${escapeHtml(spec.displayLabel)}.</span> `;
       const captionHtml = captionRaw.startsWith("<p>")
         ? `<p>${labelSpan}${captionRaw.slice(3)}`
         : `<p>${labelSpan}</p>${captionRaw}`;
@@ -735,8 +734,8 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
         const optsJson = JSON.stringify(spec.options);
 
         innerHtml = [
-          `<div id="${escapeHtml(spec.mountId)}" class="press-mount" data-component="${escapeHtml(spec.component)}"></div>`,
-          `<img class="press-static-fallback" src="${escapeHtml(fallbackSrc)}" alt="${altText}" loading="lazy">`,
+          `<div id="${escapeHtml(spec.mountId)}" class="pp-mount" data-component="${escapeHtml(spec.component)}"></div>`,
+          `<img class="pp-static-fallback" src="${escapeHtml(fallbackSrc)}" alt="${altText}" loading="lazy">`,
           `<figcaption>${captionHtml}</figcaption>`,
           `<script type="module">`,
           `try {`,
@@ -744,7 +743,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
           `  const mount = document.getElementById(${JSON.stringify(spec.mountId)});`,
           `  ${dataFetch}`,
           `  const inst = await render(mount, data, Object.assign({ mode: "inline" }, ${optsJson}));`,
-          `  const fallback = mount.parentElement.querySelector(".press-static-fallback");`,
+          `  const fallback = mount.parentElement.querySelector(".pp-static-fallback");`,
           `  if (fallback) fallback.style.display = "none";`,
           `  if (inst && typeof inst.resize === "function") {`,
           `    new ResizeObserver(() => inst.resize(mount.clientWidth)).observe(mount);`,
@@ -756,7 +755,7 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
         ].join("\n");
       } else {
         const imgSrc = `${opts.assetPrefix}${spec.src ?? spec.staticFallbackPath}`;
-        innerHtml = `<img class="press-figure-img" src="${escapeHtml(imgSrc)}" alt="${altText}" loading="lazy"><figcaption>${captionHtml}</figcaption>`;
+        innerHtml = `<img class="pp-figure-img" src="${escapeHtml(imgSrc)}" alt="${altText}" loading="lazy"><figcaption>${captionHtml}</figcaption>`;
       }
 
       transformedChildren.push({
@@ -780,31 +779,31 @@ export async function compileMarkdown(markdown: string, opts: CompileOptions): P
       }
 
       const capRaw = captionNodes.length > 0 ? await renderInlineCaptionHtml(captionNodes) : "";
-      const labelSpan = `<span class="press-table-label">${escapeHtml(displayLabel)}.</span> `;
+      const labelSpan = `<span class="pp-table-label">${escapeHtml(displayLabel)}.</span> `;
       const capHtml = capRaw.startsWith("<p>")
         ? `<p>${labelSpan}${capRaw.slice(3)}`
         : `<p>${labelSpan}${capRaw}</p>`;
 
       const tblHtml = await renderInlineCaptionHtml(tableNodes);
-      const cls = isSmall ? "press-table press-small" : "press-table";
+      const cls = isSmall ? "pp-table pp-small" : "pp-table";
 
       transformedChildren.push({
         type: "html",
-        value: `<figure id="${escapeHtml(htmlId)}" class="${cls}">\n<figcaption>${capHtml}</figcaption>\n<div class="press-table-scroll">${tblHtml}</div>\n</figure>`,
+        value: `<figure id="${escapeHtml(htmlId)}" class="${cls}">\n<figcaption>${capHtml}</figcaption>\n<div class="pp-table-scroll">${tblHtml}</div>\n</figure>`,
       });
     } else if (node.type === "containerDirective" && (node.name === "callout" || node.name === "note")) {
       const attrs: Record<string, string> = node.attributes ?? {};
-      const title = attrs.title ? `<p class="press-callout-title">${escapeHtml(attrs.title)}</p>` : "";
+      const title = attrs.title ? `<p class="pp-callout-title">${escapeHtml(attrs.title)}</p>` : "";
       const inner = await renderInlineCaptionHtml(node.children ?? []);
       transformedChildren.push({
         type: "html",
-        value: `<aside class="press-callout">${title}${inner}</aside>`,
+        value: `<aside class="pp-callout">${title}${inner}</aside>`,
       });
     } else if (node.type === "table") {
       const tblHtml = await renderInlineCaptionHtml([node]);
       transformedChildren.push({
         type: "html",
-        value: `<div class="press-table-scroll">${tblHtml}</div>`,
+        value: `<div class="pp-table-scroll">${tblHtml}</div>`,
       });
     } else {
       transformedChildren.push(node);

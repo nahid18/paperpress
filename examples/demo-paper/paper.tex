@@ -111,7 +111,7 @@ Benchmark statistics comparing single-cell methods are summarized in \ref{tbl:be
 Packaging interactive scientific figures as self-contained ES modules reading static JSON decouples computational analysis from web presentation. Because every interactive mount pairs with an automated 2× DPI static PNG fallback (\texttt{paperpress figures}), the exact same Markdown manuscript builds simultaneously into an interactive GitHub Pages website, a print-ready PDF (\texttt{paperpress pdf}), and a journal-submission LaTeX source (\texttt{paperpress tex}).
 
 \begin{quote}
-All interactive panels in this demo manuscript run 100\% client-side using \texttt{plotkit.js} (\textasciitilde{}6.6 KB) and \texttt{tipzoom.js} (\textasciitilde{}4.4 KB) with zero external runtime dependencies.
+All interactive panels in this demo manuscript run 100\% client-side using \texttt{charts.js} and \texttt{zoom.js} with zero external runtime dependencies.
 \end{quote}
 
 \section{Methods}
@@ -122,7 +122,12 @@ Analysis notebooks or scripts write compact JSON payloads into \texttt{viz/<comp
 
 \subsection{Typography and build system}
 
-Manuscripts are authored in CommonMark with GFM tables, \texttt{$...$} / \texttt{$$...$$} KaTeX math, BibTeX citations (\texttt{[@key]}), and \texttt{:::figure} / \texttt{:::table} directives. Styling separates structural rules (\texttt{press.css}) from theme tokens (\texttt{tokens.css}) set in self-hosted IBM Plex \texttt{.woff2} fonts.
+Manuscripts are authored in CommonMark with GFM tables, \texttt{$...$} / \texttt{$$...$$} KaTeX math, BibTeX citations (\texttt{[@key]}), and \texttt{:::figure} / \texttt{:::table} directives. Styling separates structural rules (\texttt{paperpress.css}) from theme tokens (\texttt{tokens.css}) set in self-hosted IBM Plex \texttt{.woff2} fonts.
+
+\section*{Acknowledgments}
+
+The design, tokenized layout, and single-source web/PDF/LaTeX architecture of \texttt{paperpress} are directly inspired by \textbf{\texttt{press}}, created by \href{https://github.com/trvrb}{Trevor Bedford (\texttt{@trvrb})} and \href{https://holotype.org/}{Holotype} (\href{https://github.com/holotypebio/pinion/blob/main/manuscript/README.md}{\texttt{holotypebio/pinion}}).
+
 
 
 \bibliographystyle{unsrt}
